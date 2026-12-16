@@ -1,18 +1,31 @@
-# 实战避坑清单 & AI Skill
+# 按模块分类的实战避坑百科
 
-下面每一条都是我们在真实多端生产环境中踩过的坑，已同步写入 `easymesh` 仓库的 `AI_GUIDE.md` 与 `SKILL.md` 作为 AI 施工时的硬性规则：
+这些坑均来自真实长期生产环境排查，仓库中的 `AI_GUIDE.md` 已同步内置为 AI 强制约束规则。
 
-| # | 踩坑现象 | 根因与解法 |
-| :--- | :--- | :--- |
-| 1 | **iPhone / 手机端打不开 `*.mymesh.arpa`** | 移动端代理的 `fake-ip-filter` 若盲目排除内网后缀但系统未把 DNS 指向 `10.88.2.1`，会导致解析失败。务必在真机 5G 下实测 DNS 与 HTTP 连通性。 |
-| 2 | **Sub-Store 拉某机场报 `422 NO_COMPATIBLE_NODES`** | 部分机场对默认 UA 不返回 ClashMeta 节点，在 Sub-Store 该订阅中显式指定 `ua: mihomo/2.0.0` 即可。 |
-| 3 | **Mihomo 热重载或 API 报 `HTTP 400`** | 策略组名称中包含 4 字节 Emoji 容易触发部分管理端/API 解析异常，统一使用纯中英文名称（如 `Daily`、`AI-Route`、`日常上网`）。 |
-| 4 | **Caddy 反代某内网应用 POST 报 `403`** | 后端应用做了 `Host`/`Origin`/`Referer` 校验，在 Caddyfile 中按需 `header_up` 重写这三个请求头。 |
-| 5 | **Docker 端口映射 `127.0.0.1:13001:3001` 宿主机连不上** | 容器内进程默认监听了 `127.0.0.1` 而非 `0.0.0.0`，给容器传入 `HOST=0.0.0.0` 即可。 |
-| 6 | **密钥/订阅链接意外泄露到 GitHub** | 所有 `.env`、`topology.yaml`、`*.conf` 必须在 `.gitignore` 中排除，并开启 GitHub **Secret Scanning + Push Protection**。 |
+## `proxy-hub` 避坑
+- **机场拉取为空 / 返回 HTML**：部分机场屏蔽默认 UA，优先尝试 `clash.meta/Sub-Store`，仍失败再切 `mihomo/2.0.0`。
+- **策略组名别放 4 字节 Emoji**：部分版本 FlClash / Mihomo 序列化时对生僻 4 字节 Emoji 兼容不佳，用简洁中文或英文最稳。
+- **AI 对话流式卡顿 / 断流**：在规则顶部加入 `AND,((NETWORK,UDP),(DST-PORT,443)),REJECT` 禁用 QUIC，强制走 TCP HTTP/2。
+- **分享订阅泄漏内网密钥**：给朋友分享纯机场合集时，务必在 Caddy 层使用独立 `SUB_SHARE_TOKEN` 并硬编码限定只允许访问 `/file/share-airports`。
 
-## 安装 EasyMesh AI Skill
+## `mesh-core` & `mobile-tunnel` 避坑
+- **别把 SSH 唯一入口绑死在 Mesh 里**：永远保留独立的公网 SSH（或 RustDesk），避免误改配置把自己锁在门外。
+- **移动端「绕过局域网 / 私有网络」开关**：FLClash 与 Clash Mi 默认在 TUN 模式下绕过 `10.0.0.0/8` 和 `192.168.0.0/16`，必须关闭该选项手机才能经隧道访问内网。
+- **Clash Mi (iOS) DNS 覆写**：如果打开了 App 级 DNS 覆写，订阅里的 `hosts` 与 `use-hosts: true` 会被覆盖掉，导致无公网 DNS 时解析失败。
+- **蜂窝网丢弃 UDP**：移动网络偶尔拦截 WireGuard UDP/51820，搭配仅放行内网 CIDR 的 sing-box Shadowsocks TCP 备用链路即可自动无缝切换。
 
-如果你使用的是支持 Agent Skills 的 AI 工具，可以直接把仓库里的 [`SKILL.md`](https://github.com/aetherbay/easymesh/blob/main/SKILL.md) 放进本地技能目录，然后直接对 AI 说：
+## `private-https` & `control-portal` 避坑
+- **反代 WebSocket 终端 403 / 4401**：HTTPS Caddy 反代明文 HTTP 后端且后端做严格 `same_origin` 校验时，必须在 Caddy 中加 `header_up Origin http://{host}`。
+- **大陆云服务器未备案域名 SNI 拦截**：哪怕是非标准端口（如 `:19787`），只要公网 HTTPS 请求带未备案域名 SNI 进入大陆 ECS，机房网关就会直接 `TCP RST`；纯内网隧道流量不受影响。
+- **公网 2FA 防邮件轰炸**：永远先校验强主口令 + 单 IP 错误限流，再发邮箱动态码，并配 60 秒冷却与每小时发信上限。
 
-> 「按 EasyMesh 蓝图帮我从零规划并部署一套内网与代理系统。」
+## `02 · rustdesk-relay` 相关
+
+- **务必开启 `-k _` 强制密钥校验**：否则公网 `21116/21117` 很快会被扫描器当作免费公共中继蹭光带宽。
+- **不要把 RustDesk 塞进 VPN/EasyTier 里**：让它直接走宿主机公网网卡，才能在 VPN/Clash/EasyTier 全挂时承担带外救砖职责。
+
+## `06 · remote-dev`（T3 Code 远程工作站）相关
+
+- **`socat` 严禁监听 `0.0.0.0`**：务必写成 `bind=<EasyTier私网IP>`（例如 `10.88.1.2`），避免在咖啡馆/办公局域网裸奔暴露开发终端。
+- **Caddy 必配 `flush_interval -1`**：未禁用响应缓冲会导致 T3 Code 的 SSE / WebSocket 流式输出间歇卡顿或超时断开。
+- **移动端请尽量配真 HTTPS（`05 · private-https`）**：iOS Safari 与 Android Chrome 在纯 HTTP 下会禁用剪贴板一键复制和 PWA 全屏模式。

@@ -1,70 +1,90 @@
 import { defineConfig } from 'vitepress'
-import { withMermaid } from 'vitepress-plugin-mermaid'
 
-export default withMermaid(
-  defineConfig({
-    lang: 'zh-CN',
-    title: 'AetherBay',
-    description: '以太港湾 — 私有组网、AI 驱动基础设施蓝图与有趣工程实验的博客站',
-    head: [
-      ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
-      ['meta', { name: 'theme-color', content: '#0ea5e9' }],
+export default defineConfig({
+  title: 'AetherBay',
+  description: '模块化个人网络、远程 AI 开发与代理基础设施开源蓝图（7 个解耦模块包 · 按需拼装 · AI 协同部署）',
+  lang: 'zh-CN',
+  cleanUrls: true,
+  lastUpdated: true,
+
+  head: [
+    ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
+    ['meta', { name: 'theme-color', content: '#0ea5e9' }],
+  ],
+
+  themeConfig: {
+    logo: '/logo.png',
+    siteTitle: 'AetherBay',
+
+    nav: [
+      { text: '首页', link: '/' },
+      { text: '选型与模块', link: '/easymesh/' },
+      { text: '机场聚合', link: '/easymesh/proxy-hub' },
+      { text: '远程 T3 Code', link: '/easymesh/remote-dev' },
+      { text: '实战笔记', link: '/posts/' },
+      { text: 'GitHub', link: 'https://github.com/aetherbay/easymesh' },
     ],
-    lastUpdated: true,
-    cleanUrls: true,
-    themeConfig: {
-      logo: '/logo.png',
-      siteTitle: 'AetherBay',
-      nav: [
-        { text: '首页', link: '/' },
-        { text: '博客', link: '/posts/' },
-        { text: 'EasyMesh 蓝图', link: '/easymesh/' },
-        { text: 'GitHub', link: 'https://github.com/aetherbay' },
+
+    sidebar: {
+      '/easymesh/': [
+        {
+          text: '开始与选型',
+          items: [
+            { text: '模块总览与硬件矩阵', link: '/easymesh/' },
+            { text: '6 套一键配方与端侧差异', link: '/easymesh/presets' },
+          ],
+        },
+        {
+          text: '独立基础模块（零前置依赖）',
+          items: [
+            { text: '01 · proxy-hub（机场聚合与 AI 分流）', link: '/easymesh/proxy-hub' },
+            { text: '02 · rustdesk-relay（私有远控中继）', link: '/easymesh/rustdesk-relay' },
+            { text: '03 · mesh-core（EasyTier 加密组网）', link: '/easymesh/mesh-core' },
+          ],
+        },
+        {
+          text: '网格增强与场景应用',
+          items: [
+            { text: '04 · mobile-tunnel（手机单隧道）', link: '/easymesh/mobile-tunnel' },
+            { text: '05 · private-https（内网真绿锁）', link: '/easymesh/private-https' },
+            { text: '06 · remote-dev（T3 Code 远程工作站）', link: '/easymesh/remote-dev' },
+            { text: '07 · control-portal（统一总控台）', link: '/easymesh/control-portal' },
+          ],
+        },
+        {
+          text: '排错与沉淀',
+          items: [
+            { text: '全模块实战避坑百科', link: '/easymesh/gotchas' },
+          ],
+        },
       ],
-      sidebar: {
-        '/easymesh/': [
-          {
-            text: 'EasyMesh 基础设施蓝图',
-            items: [
-              { text: '架构总览与 AI 快速开始', link: '/easymesh/' },
-              { text: 'Phase 1 · EasyTier 组网与内网域名', link: '/easymesh/phase-1-mesh' },
-              { text: 'Phase 2 · 手机端 WireGuard 无缝接入', link: '/easymesh/phase-2-wireguard' },
-              { text: 'Phase 3 · Sub-Store 聚合与 Mihomo 分流', link: '/easymesh/phase-3-proxy' },
-              { text: 'Phase 4 · 导航门户与可观测性', link: '/easymesh/phase-4-portal' },
-              { text: '实战避坑清单 & AI Skill', link: '/easymesh/gotchas' },
-            ],
-          },
-        ],
-        '/posts/': [
-          {
-            text: '全部文章',
-            items: [
-              { text: '博客目录', link: '/posts/' },
-              { text: '我是如何用 EasyTier + WireGuard + Sub-Store 打造全端无感网络的', link: '/posts/easymesh-story' },
-            ],
-          },
-        ],
-      },
-      socialLinks: [
-        { icon: 'github', link: 'https://github.com/aetherbay' },
+      '/posts/': [
+        {
+          text: '工程实战笔记',
+          items: [
+            { text: '全部文章', link: '/posts/' },
+            { text: '用 AI 从零搭建 EasyMesh', link: '/posts/building-easymesh-with-ai' },
+          ],
+        },
       ],
-      search: {
-        provider: 'local',
-      },
-      outline: {
-        label: '本页目录',
-      },
-      docFooter: {
-        prev: '上一篇',
-        next: '下一篇',
-      },
-      footer: {
-        message: 'Built with VitePress · Open blueprints under MIT License',
-        copyright: 'Copyright © 2026 AetherBay',
-      },
     },
-    mermaid: {
-      theme: 'neutral',
+
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/aetherbay' },
+    ],
+
+    footer: {
+      message: 'Released under the MIT License · Built for AI-assisted self-hosting.',
+      copyright: 'Copyright © 2026 AetherBay',
     },
-  })
-)
+
+    outline: {
+      label: '本页目录',
+      level: [2, 3],
+    },
+
+    search: {
+      provider: 'local',
+    },
+  },
+})

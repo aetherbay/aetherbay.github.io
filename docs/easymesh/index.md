@@ -1,66 +1,41 @@
-# EasyMesh 架构总览
+# EasyMesh 模块总览与硬件选型矩阵
 
-**EasyMesh** 是一套面向「人 + AI 助手」协作落地的开源私有网络与代理融合蓝图，对应仓库：**[github.com/aetherbay/easymesh](https://github.com/aetherbay/easymesh)**。
+不同人的设备条件和需求差异很大：有人没有云服务器，只想把几个机场合在一起让 AI 改分流；有人想要不限速的私有远控；有人想用 iPad / 手机随时远程操作家里 Mac 上的 **T3 Code**。
 
-## 核心能力
+EasyMesh v2 将整套方案彻底解耦为 **7 个独立模块包**（位于 `easymesh/packages/`），你可以像拼乐高一样按需选用。
 
-- **全端无感内网互联**：Mac / Windows / NAS 通过 EasyTier 互联，手机通过 WireGuard 轻量接入，随时随地用 `*.mymesh.arpa` 访问所有内网服务，公网零暴露。
-- **多机场统一治理**：云端 Sub-Store 聚合订阅，双 Token 隔离（私有全量拉取 vs 可分享纯机场链接）。
-- **内外网融合分流**：一套 Mihomo 模板通吃多端，自动区分内网域名、国内直连、日常代理与 AI 专线。
-- **AI-Native 施工体验**：提供 `topology.example.yaml`、`AI_GUIDE.md`、`SKILL.md` 与分阶段 `verify/` 校验脚本。
+## 一、7 模块硬件前置与依赖矩阵
 
-## 流量架构图
+| 模块包 | 核心能力 | 公网云服务器（VPS） | 常开主力机 / NAS | 依赖模块 |
+| :--- | :--- | :---: | :---: | :--- |
+| **[01 · proxy-hub](/easymesh/proxy-hub)** | 多机场聚合、去重、AI 家宽优选、AI 定制 Mihomo 规则 | **不需要**（有 VPS 可额外支持 5G 更新订阅） | 可选（本机 / NAS 跑 Docker 即可） | **零依赖**（独立可用） |
+| **[02 · rustdesk-relay](/easymesh/rustdesk-relay)** | 自建 `hbbs/hbbr` 私有远控中继（`-k _` 强密钥鉴权） | **必须**（仅占 ~7 MB 内存） | 仅需被控端开机 | **零依赖**（独立可用） |
+| **[03 · mesh-core](/easymesh/mesh-core)** | EasyTier 跨 NAT 自动 P2P 加密组网 + 家庭子网路由 | **必须**（做协调打洞与中继兜底） | 推荐（发布家庭局域网） | **零依赖**（独立可用） |
+| **[04 · mobile-tunnel](/easymesh/mobile-tunnel)** | 手机/平板 WireGuard + sing-box TCP 双隧道融入单 VPN | **必须**（与 `mesh-core` 同台 VPS） | 不需要 | `03 mesh-core` |
+| **[05 · private-https](/easymesh/private-https)** | Caddy 仅绑私网 IP + `acme.sh` DNS-01 通配符真 HTTPS | 同台 VPS（或内网主机） | 不需要 | `03 mesh-core`（+ 自有域名） |
+| **[06 · remote-dev](/easymesh/remote-dev)** | **T3 Code 远程 AI 工作站**（零冲突共享桌面端 + 流式反代） | 仅作组网中转（不跑计算） | **必须**（跑 T3 Code 的 Mac/Linux） | 电脑端：`03`；**手机/平板：`03` + `04`**（强推 `05`） |
+| **[07 · control-portal](/easymesh/control-portal)** | 系统总控台（服务探活、拓扑、订阅二维码、机场 CRUD、2FA） | 同台 VPS（纯内网也可跑本机） | 不需要 | `01` 或 `03`（按需显隐面板） |
 
-```mermaid
-flowchart LR
-    subgraph Devices["终端设备 (Mihomo / FlClash / Shadowrocket)"]
-        Mac["Mac / Win<br/>EasyTier 10.88.0.x"]
-        Phone["iPhone / Android<br/>WireGuard 10.88.2.x"]
-    end
+::: tip 成本边界一目了然
+- **¥0 服务器成本**：只要自己有电脑或 NAS，就能直接独立用 **`01 · proxy-hub`**。
+- **¥99/年入门云服务器（如 2C2G）**：足以同时托管 **`02`～`07`** 全部云端组件（实测整套总内存占用不到 200 MB）。
+:::
 
-    subgraph Cloud["云端中转机 (VPS / ECS)"]
-        WG["WireGuard 网关<br/>10.88.2.1"]
-        ET["EasyTier 节点<br/>10.88.0.1"]
-        DNS["CoreDNS<br/>*.mymesh.arpa -> 10.88.0.1"]
-        Caddy["Caddy 反向代理<br/>仅监听内网接口"]
-        SS["Sub-Store<br/>订阅聚合引擎"]
-    end
+## 二、电脑端 vs 移动端核心差异
 
-    subgraph Home["家庭 / 实验室服务"]
-        NAS["NAS / 自建应用<br/>10.88.0.10"]
-    end
+| 维度 | 电脑端（Mac / Windows / Linux） | 移动端（iPhone / iPad / Android） |
+| :--- | :--- | :--- |
+| **内网互联方式** | 原生跑 **EasyTier** 虚拟网卡，与 Clash/Mihomo **天然共存**、P2P 直连 | iOS / Android **仅允许 1 个活跃 VPN 槽位**，无法同时开 EasyTier App 和 Clash → 必须用 **`04 · mobile-tunnel`** 把 WireGuard 嵌进 Clash 订阅 |
+| **远程 T3 Code** | 有 `03 · mesh-core` 即可直接浏览器访问 | 必须额外装 **`04 · mobile-tunnel`**；强烈建议配 **`05 · private-https`**，否则移动端 HTTP 下会禁用剪贴板复制与 PWA |
+| **RustDesk 角色** | 既可做被控主机，也可做主控端 | 主作应急主控端，**不依赖任何 VPN/代理状态**，网络崩了也能救砖 |
+| **Clash 客户端避坑** | TUN 排除内网段交给本机 EasyTier | **不要排除**内网段；iOS **Clash Mi** 关“DNS 覆写”，Android **FLClash** 关“绕过私有网络” |
 
-    subgraph Internet["公网出口"]
-        Direct["国内直连"]
-        Airports["机场策略组<br/>Daily / AI-Route"]
-    end
+## 三、交给 AI 的一句话启动词
 
-    Mac -- "EasyTier Mesh" --> ET
-    Phone -- "WireGuard UDP" --> WG --> ET
-    ET <--> DNS
-    ET <--> Caddy
-    Caddy --> SS
-    Caddy -- "经由 Mesh" --> NAS
-    Devices -- "内网 *.mymesh.arpa" --> Caddy
-    Devices -- "拉取统一配置" --> SS
-    Devices -- "国内流量" --> Direct
-    Devices -- "出海 / AI 流量" --> Airports
-```
-
-## 如何在 AI 帮助下快速搭建？
-
-1. 克隆仓库：`git clone https://github.com/aetherbay/easymesh.git`
-2. 直接对你的 AI 助手（Claude Code / Codex / Cursor / Antigravity）说：
+把 [aetherbay/easymesh](https://github.com/aetherbay/easymesh) 交给 Claude Code、Codex、Gemini CLI 或 Cursor：
 
 ```text
-请先阅读这个仓库里的 AI_GUIDE.md 和 topology.example.yaml。
-先向我收集我的云服务器、设备列表、内网服务和机场信息，生成本地忽略的 topology.yaml 和 .env，
-然后按 Phase 1 -> Phase 3 逐阶段帮我部署，并在每个阶段运行 verify/ 下的脚本验收通过后再继续。
+请先阅读仓库根目录的 SKILL.md。先问我现有硬件（有无公网 VPS、常开电脑）和使用的设备类型（电脑/手机），帮我匹配对应配方后只加载选中模块包的 SKILL.md 逐步部署与验证。
 ```
 
-## 四阶段路线图
-
-1. **[Phase 1 · EasyTier 组网与内网域名](/easymesh/phase-1-mesh)** — 电脑/NAS 互联 + CoreDNS + Caddy
-2. **[Phase 2 · 手机端 WireGuard 无缝接入](/easymesh/phase-2-wireguard)** — 手机分流隧道桥接进内网
-3. **[Phase 3 · Sub-Store 聚合与 Mihomo 分流](/easymesh/phase-3-proxy)** — 多机场治理与全端统一分流
-4. **[Phase 4 · 导航门户与可观测性](/easymesh/phase-4-portal)** — 统一仪表盘、余量监控与内网快传
+下一步：查看 **[6 套一键配方与模块联动](/easymesh/presets)**，或直接点击左侧菜单进入你需要的独立模块。
