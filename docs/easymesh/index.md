@@ -30,12 +30,20 @@ EasyMesh v2 将整套方案彻底解耦为 **7 个独立模块包**（位于 `ea
 | **RustDesk 角色** | 既可做被控主机，也可做主控端 | 主作应急主控端，**不依赖任何 VPN/代理状态**，网络崩了也能救砖 |
 | **Clash 客户端避坑** | TUN 排除内网段交给本机 EasyTier | **不要排除**内网段；iOS **Clash Mi** 关“DNS 覆写”，Android **FLClash** 关“绕过私有网络” |
 
-## 三、交给 AI 的一句话启动词
+## 一键发给 AI：让 AI 自己读仓库并帮你选型（无需手动克隆）
 
-把 [aetherbay/easymesh](https://github.com/aetherbay/easymesh) 交给 Claude Code、Codex、Gemini CLI 或 Cursor：
+::: tip 零门槛用法
+把下面这段话直接复制发给 **Claude Code / Codex / Gemini CLI / Cursor**，AI 会自己拉取仓库、读 Skill、先问清你的硬件与需求，再按你选的模块动手搭好：
+:::
 
 ```text
-请先阅读仓库根目录的 SKILL.md。先问我现有硬件（有无公网 VPS、常开电脑）和使用的设备类型（电脑/手机），帮我匹配对应配方后只加载选中模块包的 SKILL.md 逐步部署与验证。
+请帮我部署一套适合我的个人网络/代理/远程开发方案。参考开源仓库：https://github.com/aetherbay/easymesh
+
+请你直接自行拉取或读取该仓库（无需我手动克隆），按以下步骤和我协作：
+1. 先阅读根目录的 SKILL.md、AI_GUIDE.md 和 presets/README.md；
+2. 先不要急着动手改配置，先向我了解：我有没有公网云服务器（VPS）、有没有常开电脑/NAS、用哪些电脑和手机/平板，以及我最想解决哪些问题（例如：只要机场聚合与 AI 分流、私人 RustDesk 远控、跨端加密组网、手机远程写 T3 Code、还是完整套）；
+3. 根据我的回答和想法，帮我选出最小够用的模块组合并给出简明方案；
+4. 我确认后，只读取选中模块的 packages/<模块名>/SKILL.md 和模板逐步部署，所有密钥/订阅链接仅存本地 .env（chmod 600），每完成一个模块就跑对应的 verify.sh 验收。
 ```
 
 下一步：查看 **[6 套一键配方与模块联动](/easymesh/presets)**，或直接点击左侧菜单进入你需要的独立模块。

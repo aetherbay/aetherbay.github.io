@@ -2,6 +2,21 @@
 
 > **零 VPN / 零组网依赖**。5 分钟在入门云服务器上搭起独享不限速、强制密钥鉴权的 RustDesk 私有中继节点（`hbbs` + `hbbr`），既可单独做高速远程桌面，也是整个网络体系最稳的**带外应急救砖通道**。
 
+
+## 一键发给 AI：5 分钟部署私有 RustDesk 远控中继（无需手动克隆）
+
+::: tip 仅需 1 台入门公网 VPS · 复制发给 AI 即可全程代劳
+:::
+
+```text
+我想单独部署开源仓库 https://github.com/aetherbay/easymesh 中的 `packages/rustdesk-relay` 模块，在我的公网云服务器上搭建一个强制密钥鉴权（-k _）的私有 RustDesk 中继，不需要安装组网或代理模块。
+
+请你自行克隆或读取该仓库，按以下流程协助我：
+1. 阅读仓库的 AI_GUIDE.md 以及 packages/rustdesk-relay/ 下的 SKILL.md、README.md、docker-compose.example.yml 与 verify.sh；
+2. 先向我询问：云服务器的 SSH 连接方式、公网 IP（或是否打算绑定域名如 rd.example.com）、以及我准备在哪些电脑/手机上安装 RustDesk 客户端；
+3. 提醒我放行云安全组端口（21115-21117/TCP、21116/UDP），帮我部署 hbbs/hbbr 并读取公钥 id_ed25519.pub（严禁泄露私钥），运行 verify.sh 验收，并给出电脑端（被控/主控）和手机端的填写参数。
+```
+
 ## 硬件与端侧边界
 
 - **公网云服务器**：**必须**（极轻量，两容器合计仅占 **~7 MiB 内存**，99 元/年小鸡绰绰有余）。

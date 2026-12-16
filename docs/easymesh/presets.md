@@ -2,6 +2,22 @@
 
 根据你的**硬件条件**与**使用设备**，直接对号入座选择以下 6 套配方之一，或在 `topology.yaml` 的 `enabled_packages` 中自由勾选。
 
+
+## 一键发给 AI：按配方启动（无需手动克隆）
+
+::: tip 把 `[配方编号]` 改成你要的配方（例如 配方 1 或 配方 4），直接发给 AI 即可
+:::
+
+```text
+我想按开源方案 https://github.com/aetherbay/easymesh 的【配方 X】来搭建（也可以结合我补充的想法微调）。
+
+请你自行克隆或在线读取该仓库，不需要我手动准备文件：
+1. 先阅读仓库根目录的 SKILL.md、presets/README.md、presets/mesh-proxy-bridge.md（如涉及组网+代理联动）和 AI_GUIDE.md；
+2. 仅加载该配方涉及的 packages/<模块>/SKILL.md；
+3. 先向我确认我的硬件条件（公网 VPS / 常开主机 / 域名）、终端类型（Mac/Win/Linux/iOS/Android）以及我自己的定制需求，生成脱敏的 topology.yaml 与方案清单给我确认；
+4. 确认后分步部署，并在每个模块完成后运行 verify.sh 验证通过。
+```
+
 ## 配方总览
 
 | 配方 | 启用模块包 | 适合人群 | 硬件要求 |

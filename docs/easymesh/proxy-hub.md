@@ -4,6 +4,21 @@
 
 哪怕你**没有云服务器、不需要内网穿透、不打算搭 Homelab**，也可以 5 分钟单独启用本模块，解决多机场难维护、AI 地区锁、分流规则手写繁琐三大痛点。
 
+
+## 一键发给 AI：直接帮你聚合机场并定制分流（无需手动克隆）
+
+::: tip 零 VPS 可用 · 复制下面整段发给 Claude Code / Codex / Gemini CLI / Cursor
+:::
+
+```text
+我想单独使用开源仓库 https://github.com/aetherbay/easymesh 中的 `packages/proxy-hub` 模块（不需要安装 EasyTier / WireGuard 等组网组件），帮我聚合多个机场订阅并按我的需求定制 Clash/Mihomo 分流规则。
+
+请你自行克隆或读取该仓库，按以下流程协助我：
+1. 阅读仓库的 SKILL.md、AI_GUIDE.md 以及 packages/proxy-hub/ 下的 SKILL.md、README.md 和模板（docker-compose.example.yml、seed.example.py、mihomo-standalone.example.yaml）；
+2. 先询问我：我打算在哪里运行 Sub-Store（本机 Mac/Win/NAS 还是 VPS）、我有几个机场订阅、需要给哪些设备生成配置，以及我对分流规则的个性化想法（例如哪些 AI 服务走家宽、哪些域名直连、是否需要给朋友的纯机场分享链接）；
+3. 等我回答并确认方案后，引导我把真实订阅链接安全写入本地 .env（不要硬编码到脚本），帮我改写分流脚本、启动服务并用 packages/proxy-hub/verify.sh 验收，同时教我把链接导入客户端。
+```
+
 ## 它能帮你做什么？
 
 1. **多订阅自动合并与清洗**：拉取多个机场链接，自动给节点加 `[机场名]` 前缀、处理重名、剔除 `剩余流量 / 到期时间 / 官网` 等伪节点。

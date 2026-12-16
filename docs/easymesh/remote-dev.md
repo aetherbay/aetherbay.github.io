@@ -2,6 +2,21 @@
 
 > **随时随地用轻薄本、iPad 或 iPhone 远程操作家里主力机上的 T3 Code**——所有代码、本地环境、模型调用与线程历史完全留在自己电脑上，**与桌面端 App 零冲突共享同一实时后端，且零公网端口暴露**。
 
+
+## 一键发给 AI：搭建手机/平板/笔记本远程 T3 Code 工作站（无需手动克隆）
+
+::: tip 需要 1 台常开主力机（Mac/Linux）+ `mesh-core`（手机平板另需 `mobile-tunnel`）
+:::
+
+```text
+我想使用开源仓库 https://github.com/aetherbay/easymesh 中的 `packages/remote-dev` 模块，让我出门用笔记本、iPad 或手机也能随时远程操作家里电脑上的 T3 Code（且与桌面端零冲突共用后端、不暴露公网端口）。
+
+请你自行克隆或读取该仓库，按以下流程协助我：
+1. 阅读仓库的 SKILL.md、AI_GUIDE.md 以及 packages/remote-dev/ 下的 SKILL.md、README.md、LaunchAgent/systemd 模板、caddy-remote-dev.example 与 verify.sh；
+2. 先向我确认：我跑 T3 Code 的主力机是什么系统（macOS 还是 Linux）、EasyTier 内网 IP 是多少、我打算用哪些设备远程访问（仅电脑，还是包含手机/iPad？如果还没装 mesh-core / mobile-tunnel / private-https 请顺便提醒我补齐），以及是否顺手挂载 Code-Server 或 New API；
+3. 确认后在主力机部署仅绑定内网 IP 的 socat 零冲突桥接（绝不监听 0.0.0.0），在 Caddy 中配置带 flush_interval -1 的流式反代，并运行 verify.sh 完成端到端验收。
+```
+
 ## 前置硬件与端侧依赖（关键）
 
 | 条件 | 说明 |

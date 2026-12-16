@@ -1,4 +1,4 @@
-# 模块 05 · `control-portal` 系统总控台与可观测性
+# 模块 07 · `control-portal` 系统总控台与可观测性
 
 > **模块化挂载：可单独挂在 `proxy-hub` 或 `mesh-core` 上，或统管完整栈** · 模板路径：`packages/control-portal/`
 
@@ -11,6 +11,21 @@
 | **日常入口层（Sun-Panel 等）** | 浏览器新标签页：高频应用书签 + 轻量卡片概览 |
 | **单机运维层（各节点 Console）** | 单台机器的终端、进程、磁盘与本地配置 |
 | **系统控制面（Control Portal）** | **跨节点全局视图**：服务探活、Mesh 拓扑、订阅与机场管理、安全审计 |
+
+
+## 一键发给 AI：部署 Aether 风格统一系统总控台（无需手动克隆）
+
+::: tip 可按需挂载到 `proxy-hub` 或 `mesh-core` 上 · 复制发给 AI 定制属于你的总控台
+:::
+
+```text
+我想参考开源仓库 https://github.com/aetherbay/easymesh 中的 `packages/control-portal` 模块，搭建一套属于我自己的轻量系统总控台，把服务健康探活、组网拓扑、订阅二维码分发与上游机场管理整合进同一个页面。
+
+请你自行克隆或读取该仓库，按以下流程协助我：
+1. 阅读仓库的 AI_GUIDE.md 以及 packages/control-portal/ 下的 SKILL.md、README.md、docker-compose.example.yml、portal-config.example.env 与 verify.sh；
+2. 先向我了解：我已经部署了哪些模块（proxy-hub / mesh-core / mobile-tunnel / remote-dev）、哪些服务需要纳入健康探活列表、总控台是仅限内网访问还是需要公网访问（若走公网是否配置「主口令 + 邮箱 6 位动态验证码」两步验证与发信服务），以及我想在总控台里定制哪些小组件；
+3. 确认设计后帮我生成或定制部署配置（凭据仅存本地 .env），启动服务并用 verify.sh 验收登录拦截、接口健康与各面板数据。
+```
 
 ## 核心功能模块（按已启用包动态启用）
 
