@@ -30,8 +30,10 @@ export default defineConfig({
         {
           text: '开始与选型',
           items: [
-            { text: '模块总览与硬件矩阵', link: '/easymesh/' },
-            { text: '6 套一键配方与端侧差异', link: '/easymesh/presets' },
+            { text: '从已有设备选方案', link: '/easymesh/' },
+            { text: '五条部署路线', link: '/easymesh/start' },
+            { text: 'Aether 案例与维护', link: '/easymesh/operations' },
+            { text: '六种功能组合', link: '/easymesh/presets' },
           ],
         },
         {
